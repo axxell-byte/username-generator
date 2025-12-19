@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Username Generator</title>
+<style>
+body { font-family: Arial, sans-serif; text-align: center; padding: 30px; background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%); transition: background 0.5s, color 0.3s; color: #333; }
+body.dark { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); color: #f4f4f4; }
+h1 { margin-bottom: 20px; }
+select, button { padding: 10px 15px; margin: 10px; font-size: 16px; cursor: pointer; border-radius: 5px; border: none; }
+button { background: #007bff; color: white; transition: background 0.3s; }
+button:hover { background: #0056b3; }
+.username-card { background: white; margin: 10px auto; padding: 15px; width: 300px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); font-size: 20px; color: #007bff; cursor: default; display: flex; justify-content: space-between; align-items: center; transition: transform 0.3s, background 0.3s, color 0.3s; }
+.username-card:hover { transform: scale(1.05); }
+body.dark .username-card { background: #1e1e1e; color: #00aaff; box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
+.save-btn { background: #28a745; color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 14px; transition: background 0.3s; }
+.save-btn:hover { background: #1e7e34; }
+body.dark .save-btn { background: #218838; }
+body.dark .save-btn:hover { background: #1e7e34; }
+.favorites-section { margin-top: 30px; }
+.favorite-card { display: inline-flex; justify-content: space-between; align-items: center; background: white; margin: 5px; padding: 8px 12px; border-radius: 10px; font-size: 16px; cursor: pointer; transition: transform 0.2s, background 0.3s, color 0.3s; box-shadow: 0 3px 8px rgba(0,0,0,0.2); }
+.favorite-card:hover { transform: scale(1.05); }
+body.dark .favorite-card { background: #1e1e1e; color: #00aaff; box-shadow: 0 3px 8px rgba(0,0,0,0.8); }
+.remove-btn { background: #dc3545; color: white; border: none; border-radius: 5px; padding: 3px 6px; cursor: pointer; font-size: 12px; margin-left: 5px; transition: background 0.3s; }
+.remove-btn:hover { background: #a71d2a; }
+body.dark .remove-btn { background: #8b0000; }
+body.dark .remove-btn:hover { background: #a71d2a; }
+</style>
+</head>
+<body>
+
+<h1>Random Username Generator</h1>
+
+<label for="category">Category:</label>
+<select id="category">
+    <option value="cool">Cool</option>
+    <option value="funny">Funny</option>
+    <option value="anime">Anime</option>
+    <option value="epic">Epic</option>
+    <option value="cute">Cute</option>
+    <option value="dark">Dark</option>
+</select>
+
+<label for="gender">Gender style:</label>
+<select id="gender">
+    <option value="any">Any</option>
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+</select>
+
+<label for="length">Length:</label>
+<select id="length">
+    <option value="short">Short</option>
+    <option value="medium">Medium</option>
+    <option value="long">Long</option>
+</select>
+
+<button onclick="generateUsernames()">Generate Usernames</button>
+<button onclick="toggleDarkMode()">Dark/Light Mode</button>
+
+<div id="results"></div>
+
+<div class="favorites-section">
+    <h2>Saved Favorites</h2>
+    <div id="favorites"></div>
+</div>
+
+<script>
+// Expanded prefixes, suffixes, and syllables
+const prefixes = ["Dark","Neo","Shadow","Ghost","Cyber","Star","Dragon","Mega","Ultra","Fire","Ice","Storm","Night","Moon","Sun","Thunder","Silver","Golden","Iron","Steel","Frost","Blood","Soul","Wind","Sky","Rock","Flame","Myst","Nova","Oblivion","Eclipse","Void","Phantom","Titan","King","Queen","Lord","Master","Rogue","Hunter","Viper","Wolf","Falcon","Blade","Arrow","Spirit","Raven","Demon","Angel","Pixel","Quantum"];
+const suffixes = ["Storm","Blade","Fox","Knight","Wolf","Hunter","King","Queen","Master","Shadow","Flame","Fang","Strike","Wing","Claw","Heart","Soul","Sky","Star","Moon","Fire","Ice","Thunder","Rider","Dragon","Phoenix","Ghost","Titan","Oblivion","Nova","Eclipse","Arrow","Shadow","Frost","Soul","Viper","Lion","Wolf","Falcon","Hunter","King","Queen","Master","Blade","Storm","Night","Spirit","Edge","Ash","Stone","Void"];
+
+const data = {
+  cool: { male:["ka","lo","mi","ra","shi","ta","ze","xo","nu","di","fa","ga","ha","jo","ki","la","mo","no","pi","re","so","tu","vi","xo","ya","zi"], female:["na","ri","sa","ki","yu","mi","la","fi","ra","si","te","vo","xi","lu","za","ne","mo","ho","ki","pa","su","ye","jo","li","mi","nu"], any:["ka","lo","mi","ra","shi","ta","na","ri","sa","ki","yu","mi","ze","xo","nu","di","fa","ga","ha","jo","ki","la","mo","no","pi"] },
+  funny: { male:["bo","na","zi","mo","lo","pu","da","gi","fu","ki","la","mo","no","pi","ra","su","to","vi","xo","ya","zu"], female:["tu","ki","pi","le","ba","su","ni","ra","mi","so","vo","xi","lu","za","ne","mo","ho","ki","pa","su"], any:["bo","na","zi","mo","lo","pu","tu","ki","pi","le","ba","su","da","gi","fu","ki","la","mo","no"] },
+  anime: { male:["shi","ro","ta","ki","nu","ra","mi","no","zu","ko","fi","ri","li","zu","mo","ka","so","yu","da","po"], female:["sa","ku","mi","yo","ne","chi","ra","lu","shi","ta","na","zi","no","mi","yu","ki","le","fa","so","pi"], any:["shi","ro","ta","ki","nu","ra","sa","ku","mi","yo","ne","chi","ra","lu","shi","ta","na","zi"] },
+  epic: { male:["dra","gon","war","knight","rax","zor","thor","val","gar","lux","zen","rix","morn","axel","fyr","dun","bor","lun","rak","tor"], female:["pho","nyx","val","que","mys","ser","lia","sha","cel","ara","ely","nia","sera","vexa","lyra","mira","tala","vira","nira","zel"], any:["dra","gon","war","knight","rax","zor","pho","nyx","val","que","mys","ser","lia","sha","cel","ara","ely","nia"] },
+  cute: { male:["bun","pan","cub","pom","mar","bob","pip","tib","flo","mo","ko","po","milo","nico","bibi","kiki","lulu","toto","momo","dodo"], female:["kit","cup","spi","dai","bub","coo","lili","pipi","nana","mimi","kiki","lulu","fifi","sisi","coco","bibi","didi","juju","momo","titi"], any:["bun","pan","cub","pom","mar","bob","kit","cup","spi","dai","bub","coo","pip","tib","flo","mo","ko"] },
+  dark: { male:["nir","grim","vo","sha","dru","mor","ten","zor","vak","xen","mal","kor","vex","dra","rax","zor","ky","drak","fyr","lun"], female:["rav","obl","mys","nyx","sha","ecl","vex","luna","nyra","zia","sel","mira","nox","val","sera","lyra","tala","zeph","nia","lyra"], any:["nir","grim","vo","sha","dru","mor","rav","obl","mys","nyx","sha","ecl","vex","luna","nyra","zia"] }
+};
+
+// Favorites
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+function displayFavorites() {
+    const favDiv = document.getElementById("favorites");
+    favDiv.innerHTML = "";
+    favorites.forEach((name,index)=>{
+        const card = document.createElement("div");
+        card.className="favorite-card";
+        card.innerText=name;
+        const removeBtn=document.createElement("button");
+        removeBtn.className="remove-btn";
+        removeBtn.innerText="Remove";
+        removeBtn.onclick=(e)=>{
+            e.stopPropagation();
+            favorites.splice(index,1);
+            localStorage.setItem("favorites",JSON.stringify(favorites));
+            displayFavorites();
+        };
+        card.appendChild(removeBtn);
+        card.onclick=()=>{navigator.clipboard.writeText(name);alert("Copied: "+name);};
+        favDiv.appendChild(card);
+    });
+}
+
+// Generate one username
+function generateUsername(category, gender, length){
+    const syllableList=[...data[category][gender]];
+    const coreSyllables=length==="short"?2:length==="medium"?3:4;
+    let username="";
+    if(Math.random()>0.3) username+=prefixes[Math.floor(Math.random()*prefixes.length)];
+    for(let i=0;i<coreSyllables;i++) username+=syllableList[Math.floor(Math.random()*syllableList.length)];
+    if(Math.random()>0.3) username+=suffixes[Math.floor(Math.random()*suffixes.length)];
+    if(Math.random()>0.5) username+=Math.floor(Math.random()*1000);
+    return username.charAt(0).toUpperCase()+username.slice(1);
+}
+
+// Generate multiple unique usernames
+function generateUsernames(){
+    const category=document.getElementById("category").value;
+    const length=document.getElementById("length").value;
+    const gender=document.getElementById("gender").value;
+    const resultsDiv=document.getElementById("results");
+    resultsDiv.innerHTML="";
+
+    const used=new Set();
+    let attempts=0;
+    while(used.size<10 && attempts<200){
+        const username=generateUsername(category,gender,length);
+        if(!used.has(username)){
+            used.add(username);
+            const card=document.createElement("div");
+            card.className="username-card";
+            card.innerText=username;
+            const saveBtn=document.createElement("button");
+            saveBtn.className="save-btn";
+            saveBtn.innerText="Save";
+            saveBtn.onclick=(e)=>{
+                e.stopPropagation();
+                if(!favorites.includes(username)){
+                    favorites.push(username);
+                    localStorage.setItem("favorites",JSON.stringify(favorites));
+                    displayFavorites();
+                }
+            };
+            card.appendChild(saveBtn);
+            resultsDiv.appendChild(card);
+        }
+        attempts++;
+    }
+}
+
+function toggleDarkMode(){document.body.classList.toggle("dark");}
+displayFavorites();
+</script>
+
+</body>
+</html>
